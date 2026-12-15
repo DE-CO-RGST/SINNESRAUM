@@ -1,0 +1,170 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auswertung · Unterführung Sinnesraum</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#07080b;--panel:#0e1116;--line:rgba(255,255,255,.12);--ink:#eef0f2;--mute:#8c949c;--accent:#e9cf1e;--geruchL:#c8b84a;--geruchR:#f07cc0;--luft:#7cc8f0;--klang:#e9cf1e;
+--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:22px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0}
+h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:.95;font-weight:850;text-transform:uppercase;letter-spacing:-.005em}
+h1 em{font-style:normal;background:var(--accent);color:#111;padding:0 6px;font-size:.5em;vertical-align:middle}
+h2{margin:0 0 10px;font-size:15px;font-weight:700}
+h2 small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px}
+.src{display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=url]{flex:1 1 380px;min-width:0;background:#15181d;color:var(--ink);border:1px solid var(--line);padding:9px 10px;font:inherit;font-size:13px;font-family:var(--mono)}
+select{background:#15181d;color:var(--ink);border:1px solid var(--line);padding:8px;font:inherit;font-size:13px}
+button,.filebtn{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);padding:9px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+button:focus-visible,.filebtn:focus-within,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.filebtn input{display:none}
+.status{font-family:var(--mono);font-size:12px;color:var(--mute);margin:0}
+.status.warn{color:#ffb36b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);padding:12px 14px;display:grid;gap:2px}
+.kpi span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kpi b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;color:var(--mute);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.skala{display:grid;gap:4px;margin-bottom:6px}
+.skala svg{width:100%;height:auto;display:block}
+.ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:92px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:14px;background:rgba(255,255,255,.06);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar .n{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.tablewrap{overflow:auto;max-height:420px}
+.leer{color:var(--mute);margin:0}
+.hinweis{color:var(--mute);font-size:12px;margin:0}
+</style></head><body><main>
+<header>
+ <p class="eyebrow">#1 Ein Raum zwischen zwei Seiten · Raumgestaltung · Universität Siegen</p>
+ <h1>Wie nehmen Passanten den Ort wahr? <em>Auswertung</em></h1>
+</header>
+
+<section class="box src" aria-label="Datenquelle">
+ <h2>Datenquelle<small>Link zur als CSV veröffentlichten Antworttabelle (Google Sheets → Datei → Freigeben → Im Web veröffentlichen → CSV). Der Link wird nur in diesem Browser gemerkt.</small></h2>
+ <div class="row">
+  <input type="url" id="csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" aria-label="CSV-Link">
+  <button class="primary" id="laden">Laden</button>
+  <label class="filebtn">CSV-Datei öffnen<input type="file" id="datei" accept=".csv,text/csv"></label>
+  <button id="test">Testantworten dieses Browsers</button>
+ </div>
+ <p class="status" id="status">Noch keine Daten geladen.</p>
+</section>
+
+<section class="row" aria-label="Filter">
+ <label class="hinweis">Alter <select id="fAlter"><option value="">alle</option></select></label>
+ <label class="hinweis">Geschlecht <select id="fGeschlecht"><option value="">alle</option></select></label>
+ <button id="export">Gefilterte Daten als CSV</button>
+</section>
+
+<section class="kpis" id="kpis" aria-label="Kennzahlen"></section>
+
+<section class="box" aria-label="Sinneseindrücke">
+ <h2>Sinneseindrücke<small>Jeder Punkt ist eine Antwort, der Strich markiert den Mittelwert.</small></h2>
+ <div id="skalen"></div>
+</section>
+
+<section class="grid2">
+ <div class="box"><h2>Bewertung des neuen Sinneseindrucks<small>1 bis 5 Sterne</small></h2><div class="bars" id="sterne"></div></div>
+ <div class="box"><h2>Ø Sterne nach Alter</h2><div class="bars" id="sterneAlter"></div></div>
+ <div class="box"><h2>Alter</h2><div class="bars" id="alter"></div></div>
+ <div class="box"><h2>Geschlecht</h2><div class="bars" id="geschlecht"></div></div>
+</section>
+
+<section class="box" aria-label="Einzelantworten">
+ <h2>Einzelantworten<small>Anonym: nur Zeitpunkt, Antworten, Alter und Geschlecht.</small></h2>
+ <div class="tablewrap"><table id="tab"></table></div>
+</section>
+</main>
+<script>
+// Hier kann der CSV-Link auch fest eingetragen werden, dann lädt die Seite die Antworten automatisch.
+const CSV_URL='';
+
+const $=s=>document.querySelector(s);
+const ALTER=['unter 18','18–24','25–34','35–49','50–64','65+','keine Angabe'];
+const GESCHL=['weiblich','männlich','divers','keine Angabe'];
+let ALLE=[],QUELLE='';
+
+function csvParse(t){const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c=='"')q=true;else if(c==','){r.push(f);f='';}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f='';}
+    else f+=c;}
+  if(f!==''||r.length){r.push(f);rows.push(r);}return rows.filter(x=>x.some(v=>v.trim()!==''));}
+function zahl(v){if(v==null)return NaN;const n=parseFloat(String(v).replace('−','-').replace(',','.'));return n;}
+function ausTabelle(rows){
+  if(!rows.length)return[];const h=rows[0].map(x=>x.toLowerCase());
+  const idx=k=>h.findIndex(x=>k.some(w=>x.includes(w)));
+  const I={zeit:idx(['zeitstempel','timestamp','zeit']),geruch:idx(['geruch','riecht']),luft:idx(['luft','wind']),klang:idx(['klang','klingt','laut']),sterne:idx(['stern','sinneseindruck','bewertung']),alter:idx(['alter']),geschlecht:idx(['geschlecht']),version:idx(['version'])};
+  if(I.geruch<0&&I.sterne<0)throw new Error('Spalten nicht erkannt. Die Fragen im Formular sollten „geruch“, „luft“, „klang“, „sterne“, „alter“, „geschlecht“ heißen.');
+  return rows.slice(1).map(r=>({zeit:I.zeit>=0?r[I.zeit]:'',geruch:zahl(r[I.geruch]),luft:zahl(r[I.luft]),klang:zahl(r[I.klang]),sterne:zahl(r[I.sterne]),alter:(r[I.alter]||'').trim(),geschlecht:(r[I.geschlecht]||'').trim(),version:I.version>=0?r[I.version]:''}));
+}
+function setDaten(d,quelle){ALLE=d;QUELLE=quelle;
+  const fa=$('#fAlter'),fg=$('#fGeschlecht');
+  const opts=(sel,list,vals)=>{const cur=sel.value;sel.length=1;[...new Set([...list.filter(x=>vals.includes(x)),...vals])].forEach(v=>{if(!v)return;const o=document.createElement('option');o.textContent=v;sel.append(o);});sel.value=cur;};
+  opts(fa,ALTER,d.map(x=>x.alter));opts(fg,GESCHL,d.map(x=>x.geschlecht));
+  $('#status').className='status'+(quelle.startsWith('Test')?' warn':'');
+  $('#status').textContent=d.length+' Antworten · Quelle: '+quelle+' · Stand '+new Date().toLocaleString('de-DE');
+  zeichne();}
+function gefiltert(){const a=$('#fAlter').value,g=$('#fGeschlecht').value;return ALLE.filter(x=>(!a||x.alter===a)&&(!g||x.geschlecht===g));}
+const mw=a=>{const v=a.filter(Number.isFinite);return v.length?v.reduce((s,x)=>s+x,0)/v.length:NaN;};
+const f1=n=>Number.isFinite(n)?n.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1}):'–';
+function geruchText(m){if(!Number.isFinite(m))return'';if(m<-15)return'eher Richtung Urin';if(m>15)return'eher Richtung Parfüm';return'etwa neutral';}
+function kpi(label,wert,zusatz){return`<div class="kpi"><span>${label}</span><b>${wert}</b><i>${zusatz||''}</i></div>`;}
+function skala(titel,werte,min,max,links,mitte,rechts,farbeL,farbeR){
+  const W=1000,H=86,pad=8,y0=44;const v=werte.filter(Number.isFinite);const m=mw(v);
+  const X=x=>pad+(x-min)/(max-min)*(W-2*pad);
+  // gestapelte Punkte (einfacher Beeswarm über 40 Fächer)
+  const fach={},pts=[];v.slice().sort((a,b)=>a-b).forEach(x=>{const k=Math.round((x-min)/(max-min)*40);const n=fach[k]=(fach[k]||0)+1;const off=Math.ceil((n-1)/2)*(n%2?-1:1)*9;pts.push([X(x),y0+off]);});
+  const grad=`<linearGradient id="g${titel.length}" x1="0" x2="1"><stop offset="0" stop-color="${farbeL}"/><stop offset="1" stop-color="${farbeR}"/></linearGradient>`;
+  return`<div class="skala"><h2 style="margin:6px 0 0">${titel} <small style="display:inline;margin-left:6px">Ø ${f1(m)}${titel.startsWith('Geruch')?' · '+geruchText(m):''} · n = ${v.length}</small></h2>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titel}: Mittelwert ${f1(m)}"><defs>${grad}</defs>
+  <rect x="${pad}" y="${y0-1.5}" width="${W-2*pad}" height="3" fill="url(#g${titel.length})" opacity=".55"/>
+  ${mitte?`<line x1="${X((min+max)/2)}" x2="${X((min+max)/2)}" y1="${y0-20}" y2="${y0+20}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`:''}
+  ${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1]}" r="4" fill="#eef0f2" fill-opacity=".85"/>`).join('')}
+  ${Number.isFinite(m)?`<line x1="${X(m)}" x2="${X(m)}" y1="${y0-28}" y2="${y0+28}" stroke="${'#e9cf1e'}" stroke-width="4"/>`:''}
+  </svg><div class="ends"><span>${links}</span>${mitte?`<b style="color:var(--ink);font-weight:500">${mitte}</b>`:''}<span>${rechts}</span></div></div>`;}
+function balken(el,eintraege,max,fmt){el.innerHTML=eintraege.length?eintraege.map(([l,n,txt])=>`<div class="bar"><span>${l}</span><div class="t"><i style="width:${max?(n/max*100):0}%"></i></div><span class="n">${txt??n}</span></div>`).join(''):'<p class="leer">Keine Daten.</p>';}
+function zeichne(){
+  const d=gefiltert();const n=d.length;
+  $('#kpis').innerHTML=kpi('Antworten',n,QUELLE?'':'noch keine Quelle')+kpi('Ø Sterne',f1(mw(d.map(x=>x.sterne))),'von 5')+kpi('Ø Geruch',f1(mw(d.map(x=>x.geruch))),geruchText(mw(d.map(x=>x.geruch)))||'−100 Urin · +100 Parfüm')+kpi('Ø Luftzug',f1(mw(d.map(x=>x.luft))),'0 windstill · 100 spürbar')+kpi('Ø Klang',f1(mw(d.map(x=>x.klang))),'0 Stille · 100 Zug fährt los');
+  $('#skalen').innerHTML=skala('Geruch',d.map(x=>x.geruch),-100,100,'Urin','neutral','Parfüm','#c8b84a','#f07cc0')+skala('Luftzug',d.map(x=>x.luft),0,100,'windstill','','spürbarer Windzug','#2a3a44','#7cc8f0')+skala('Klang',d.map(x=>x.klang),0,100,'komplette Stille','','Zug fährt los','#2a2a20','#e9cf1e');
+  const st=[1,2,3,4,5].map(k=>d.filter(x=>x.sterne===k).length);const mx=Math.max(1,...st);
+  balken($('#sterne'),[5,4,3,2,1].map(k=>['★'.repeat(k),st[k-1],st[k-1]+(n?' · '+Math.round(st[k-1]/n*100)+' %':'')]),mx);
+  const zaehl=(feld,ord)=>{const c={};d.forEach(x=>{const v=x[feld]||'–';c[v]=(c[v]||0)+1;});const keys=[...ord.filter(k=>c[k]),...Object.keys(c).filter(k=>!ord.includes(k))];return keys.map(k=>[k,c[k]]);};
+  const za=zaehl('alter',ALTER),zg=zaehl('geschlecht',GESCHL);
+  balken($('#alter'),za,Math.max(1,...za.map(x=>x[1])));balken($('#geschlecht'),zg,Math.max(1,...zg.map(x=>x[1])));
+  const sa=za.map(([a])=>{const m=mw(d.filter(x=>(x.alter||'–')===a).map(x=>x.sterne));return[a,Number.isFinite(m)?m:0,f1(m)+' ★'];});
+  balken($('#sterneAlter'),sa,5);
+  $('#tab').innerHTML=n?'<thead><tr><th>Zeit</th><th>Geruch</th><th>Luftzug</th><th>Klang</th><th>Sterne</th><th>Alter</th><th>Geschlecht</th></tr></thead><tbody>'+d.map(x=>`<tr><td>${esc(x.zeit)}</td><td>${num(x.geruch)}</td><td>${num(x.luft)}</td><td>${num(x.klang)}</td><td>${num(x.sterne)}</td><td>${esc(x.alter)}</td><td>${esc(x.geschlecht)}</td></tr>`).join('')+'</tbody>':'<tr><td class="leer">Noch keine Antworten.</td></tr>';
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>Number.isFinite(v)?v:'–';
+async function ladeUrl(u){
+  if(!u)return;$('#status').className='status';$('#status').textContent='Lade …';
+  try{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);
+    const t=await r.text();if(/^\s*<!doctype html|<html/i.test(t))throw new Error('Der Link liefert eine Webseite statt CSV. Beim Veröffentlichen „CSV“ wählen.');
+    setDaten(ausTabelle(csvParse(t)),'Google-Tabelle');try{localStorage.setItem('sinnesraum_csv',u);}catch(_){}}
+  catch(e){$('#status').className='status warn';$('#status').textContent='Laden fehlgeschlagen: '+e.message;}}
+$('#laden').onclick=()=>ladeUrl($('#csvUrl').value.trim());
+$('#datei').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setDaten(ausTabelle(csvParse(await f.text())),'Datei '+f.name);}catch(err){$('#status').className='status warn';$('#status').textContent=err.message;}};
+$('#test').onclick=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('sinnesraum_test')||'[]');}catch(_){}
+  setDaten(a.map(x=>({zeit:new Date(x.zeit).toLocaleString('de-DE'),geruch:+x.geruch,luft:+x.luft,klang:+x.klang,sterne:+x.sterne,alter:x.alter,geschlecht:x.geschlecht})),'Testantworten aus diesem Browser (nicht Teil der Erhebung)');};
+$('#fAlter').onchange=$('#fGeschlecht').onchange=zeichne;
+$('#export').onclick=()=>{const d=gefiltert();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const t=['zeit,geruch,luft,klang,sterne,alter,geschlecht',...d.map(x=>[x.zeit,x.geruch,x.luft,x.klang,x.sterne,x.alter,x.geschlecht].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+t],{type:'text/csv'}));a.download='sinnesraum_antworten.csv';a.click();};
+let start=CSV_URL;try{start=start||localStorage.getItem('sinnesraum_csv')||'';}catch(_){}
+$('#csvUrl').value=start;zeichne();if(start)ladeUrl(start);
+</script></body></html>
